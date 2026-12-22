@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transit Fare Console</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">⟶</span>
+      <div>
+        <h1>Transit Fare Console</h1>
+        <p>Ticket sales, fare cards and daily revenue</p>
+      </div>
+    </div>
+    <div class="status" id="db-status">Checking database…</div>
+  </header>
+
+  <main class="grid">
+    <!-- Ticket machine -->
+    <section class="panel" id="buy-panel" aria-labelledby="buy-title">
+      <div class="panel-head">
+        <h2 id="buy-title">Buy tickets</h2>
+        <label class="inline">Machine
+          <select id="machine"></select>
+        </label>
+      </div>
+
+      <div class="field">
+        <span class="label">Rider type</span>
+        <div class="segmented" id="rider-types" role="radiogroup"></div>
+      </div>
+
+      <div class="field">
+        <span class="label">Product</span>
+        <div class="products" id="products"></div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <span class="label">Quantity</span>
+          <div class="stepper">
+            <button type="button" id="qty-down" aria-label="Fewer">−</button>
+            <output id="qty">1</output>
+            <button type="button" id="qty-up" aria-label="More">+</button>
+          </div>
+        </div>
+        <div class="total-box">
+          <span class="label">Total</span>
+          <strong id="quote-total">—</strong>
+          <small id="quote-detail"></small>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label">Payment</span>
+        <div class="segmented" id="payment">
+          <button type="button" data-method="CASH" class="active">Cash</button>
+          <button type="button" data-method="CREDIT">Credit</button>
+          <button type="button" data-method="DEBIT">Debit</button>
+          <button type="button" data-method="FARE_CARD">Fare card</button>
+        </div>
+        <input id="pay-card" class="hidden" inputmode="numeric" maxlength="16"
+               placeholder="16-digit card number" value="1000200030004000">
+      </div>
+
+      <button class="primary" id="buy-btn" type="button">Complete sale</button>
+      <div class="message" id="buy-msg" role="status"></div>
+    </section>
+
+    <!-- Fare cards -->
+    <section class="panel" aria-labelledby="card-title">
+      <div class="panel-head">
+        <h2 id="card-title">Fare card</h2>
+        <button type="button" class="ghost" id="issue-btn">Issue new card</button>
+      </div>
+      <form id="card-form" class="lookup">
+        <input id="card-number" inputmode="numeric" maxlength="16"
+               placeholder="16-digit card number" value="1000200030004000">
+        <button type="submit">Look up</button>
+      </form>
+
+      <div id="card-view" class="card-view hidden">
+        <div class="fare-card">
+          <span class="chip"></span>
+          <span id="card-display" class="card-digits"></span>
+          <div class="card-meta">
+            <span id="card-rider"></span>
+            <span id="card-state"></span>
+          </div>
+          <strong id="card-balance" class="card-balance"></strong>
+        </div>
+
+        <div class="field">
+          <span class="label">Reload amount</span>
+          <div class="segmented" id="reload-amounts">
+            <button type="button" data-amount="5">$5</button>
+            <button type="button" data-amount="10" class="active">$10</button>
+            <button type="button" data-amount="20">$20</button>
+            <button type="button" data-amount="40">$40</button>
+          </div>
+        </div>
+        <button class="primary" id="reload-btn" type="button">Reload with debit</button>
+
+        <h3>Recent activity</h3>
+        <ul id="card-activity" class="activity"></ul>
+      </div>
+      <div class="message" id="card-msg" role="status"></div>
+    </section>
+
+    <!-- Daily report -->
+    <section class="panel wide" aria-labelledby="report-title">
+      <div class="panel-head">
+        <h2 id="report-title">Daily revenue</h2>
+        <label class="inline">Date <input type="date" id="report-date"></label>
+      </div>
+      <div class="tiles">
+        <div class="tile"><span>Revenue</span><strong id="r-revenue">—</strong></div>
+        <div class="tile"><span>Sales</span><strong id="r-sales">—</strong></div>
+        <div class="tile"><span>Refunds</span><strong id="r-refunds">—</strong></div>
+      </div>
+      <div class="report-cols">
+        <div>
+          <h3>By station</h3>
+          <div id="r-stations" class="bars"></div>
+        </div>
+        <div>
+          <h3>By payment method</h3>
+          <div id="r-payments" class="bars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent sales -->
+    <section class="panel wide" aria-labelledby="sales-title">
+      <div class="panel-head">
+        <h2 id="sales-title">Recent sales</h2>
+        <button type="button" class="ghost" id="refresh-sales">Refresh</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Time</th><th>Machine</th><th>Product</th><th>Rider</th>
+                <th>Qty</th><th>Payment</th><th class="num">Total</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody id="sales-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>Demo project. Fares, stations and cards are sample data.</footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

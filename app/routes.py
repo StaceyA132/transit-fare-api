@@ -31,10 +31,14 @@ def _money(value) -> float | None:
 
 
 def _clean(row: dict) -> dict:
-    """Make Oracle values JSON friendly: money as 2-decimal floats, timestamps as ISO text."""
+    """Make Oracle values JSON friendly: money as 2-decimal floats, timestamps as ISO text.
+
+    The database container runs in UTC, so timestamps get a 'Z' suffix and the browser
+    shows them in the rider's own time zone.
+    """
     for key, value in row.items():
         if hasattr(value, "isoformat"):
-            row[key] = value.isoformat()
+            row[key] = value.isoformat() + ("Z" if getattr(value, "hour", None) is not None else "")
         elif key in {"unit_price", "total_amount", "balance", "base_price", "revenue",
                      "refunded_amount", "amount", "old_price", "new_price"}:
             row[key] = _money(value)
